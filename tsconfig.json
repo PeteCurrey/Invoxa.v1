@@ -1,0 +1,133 @@
+'use client';
+
+import { motion } from 'framer-motion';
+import { formatCurrency, formatDate } from '@/lib/utils';
+import type { SupplierInvoice } from '@/lib/types';
+import { StatusBadge } from './StatusBadge';
+import { SourceBadge } from './SourceBadge';
+import { ExternalLink, ChevronRight } from 'lucide-react';
+
+interface InvoiceTableProps {
+  invoices: SupplierInvoice[];
+  compact?: boolean;
+}
+
+export function InvoiceTable({ invoices, compact = false }: InvoiceTableProps) {
+  if (invoices.length === 0) {
+    return (
+      <div className="py-16 text-center">
+        <p className="text-dim text-sm">No invoices found.</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full text-sm border-collapse">
+        <thead>
+          <tr className="border-b border-border">
+            {['Supplier', 'Invoice No.', 'Date', 'Amount', 'Source', 'Status', ''].map(
+              (h, i) => (
+                <th
+                  key={i}
+                  className="text-left px-4 py-3 text-2xs font-mono text-dim uppercase tracking-widest font-400"
+                >
+                  {h}
+                </th>
+              )
+            )}
+          </tr>
+        </thead>
+        <tbody>
+          {invoices.map((inv, i) => (
+            <motion.tr
+              key={inv.id}
+              initial={{ opacity: 0, x: -8 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: i * 0.04, duration: 0.3 }}
+              className="border-b border-border/50 hover:bg-surface/50 transition-colors group cursor-pointer"
+            >
+              {/* Supplier */}
+              <td className="px-4 py-3.5">
+                <div className="flex items-center gap-2">
+                  <div className="w-7 h-7 rounded-lg bg-muted/50 flex items-center justify-center shrink-0">
+                    <span className="text-xs font-display text-mid font-700">
+                      {inv.supplierName?.[0] ?? '?'}
+                    </span>
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-bright truncate max-w-[140px] font-500">
+                      {inv.supplierName ?? 'Unknown'}
+                    </p>
+                    {!compact && (
+                      <p className="text-dim text-xs truncate max-w-[140px]">
+                        {inv.fileName}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </td>
+
+              {/* Invoice No. */}
+              <td className="px-4 py-3.5">
+                <span className="font-mono text-xs text-mid">
+                  {inv.invoiceNumber ?? '—'}
+                </span>
+              </td>
+
+              {/* Date */}
+              <td className="px-4 py-3.5">
+                <span className="text-mid text-xs">
+                  {inv.invoiceDate ? formatDate(inv.invoiceDate) : '—'}
+                </span>
+              </td>
+
+              {/* Amount */}
+              <td className="px-4 py-3.5">
+                <div>
+                  <span className="font-mono text-bright font-500">
+                    {inv.totalAmount != null
+                      ? formatCurrency(inv.totalAmount, inv.currency)
+                      : '—'}
+                  </span>
+                  {inv.vatAmount != null && !compact && (
+                    <p className="text-2xs text-dim font-mono">
+                      +VAT {formatCurrency(inv.vatAmount, inv.currency)}
+                    </p>
+                  )}
+                </div>
+              </td>
+
+              {/* Source */}
+              <td className="px-4 py-3.5">
+                <SourceBadge source={inv.source} />
+              </td>
+
+              {/* Status */}
+              <td className="px-4 py-3.5">
+                <StatusBadge status={inv.status} />
+              </td>
+
+              {/* Actions */}
+              <td className="px-4 py-3.5">
+                <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                  {inv.xeroInvoiceId && (
+                    <button
+                      className="p-1.5 rounded-lg bg-xero/10 text-xero hover:bg-xero/20 transition-colors"
+                      title="View in Xero"
+                    >
+                      <ExternalLink size={12} />
+                    </button>
+                  )}
+                  <button className="p-1.5 rounded-lg bg-surface text-dim hover:text-bright transition-colors">
+                    <ChevronRight size={12} />
+                  </button>
+                </div>
+              </td>
+            </motion.tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
